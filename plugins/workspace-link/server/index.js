@@ -3,7 +3,7 @@
 // Workspace page that is open in their browser, and image files they allowed to that page. Nothing leaves the computer from here.
 'use strict';
 const http=require('http'),fs=require('fs'),path=require('path'),os=require('os'),crypto=require('crypto'),{spawn}=require('child_process');
-const VERSION='0.1.1',NAME='workspace-link',PAGE=process.env.WORKSPACE_PAGE||'https://sctwissell.github.io/mpsstudio/';
+const VERSION='0.1.2',NAME='workspace-link',PAGE=process.env.WORKSPACE_PAGE||'https://sctwissell.github.io/mpsstudio/';
 const PORT=Number(process.env.WORKSPACE_LINK_PORT)||8977,ORIGINS=new Set([new URL(PAGE).origin,'http://127.0.0.1:8955','http://127.0.0.1:8965']);
 const home=process.env.WORKSPACE_LINK_HOME||path.join(os.homedir(),'.workspace-link'),IMAGE=/\.(nd2|tiff?|btf|tf8|png|jpe?g)$/i,MAX_FILES=200;
 const log=t=>process.stderr.write('[workspace] '+t+'\n'),sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -57,6 +57,7 @@ async function handle(req,res){
   s.timer=setTimeout(()=>{if(s.res===res){s.res=null;res.end('{}')}},20000);res.on('close',()=>{if(s.res===res)s.res=null});return give(s)
  }
  if(u.pathname==='/result'){const j=jobs.get(data.id);if(j&&j.token===s.token){j.done=true;j.out=data;j.wake()}return say(200,{})}
+ if(u.pathname==='/models')return say(200,{libraries:libraries()});
  if(u.pathname==='/bye'){sessions.delete(s.token);return say(200,{})}
  if(u.pathname==='/file'){
   // A page gets a file only after its own Allow card, by a one-time number and never by a path.
@@ -82,6 +83,22 @@ function pick(args){
  if(args.session){const s=all.find(x=>x.info.session===args.session);if(!s)throw Error('That tab is closed. Call workspace_status.');return s}
  if(args.code){const s=all.find(x=>x.info.hint&&x.info.hint===String(args.code).trim().toUpperCase());if(s)return s}
  return all[0]
+}
+// Names of the models that Workspace put on this computer. Only its own folder is read, never a path from the page.
+function libraries(){
+ const user=os.homedir(),out=[],names=d=>{try{return fs.readdirSync(d,{withFileTypes:true}).filter(e=>e.isDirectory()&&!e.name.startsWith('.')).slice(0,256).map(e=>e.name)}catch{return []}};
+ const look=(dir,label)=>{
+  try{
+   const f=path.join(dir,'v241','manifest.json'),st=fs.lstatSync(f);if(!st.isFile()||st.size>4e6||fs.realpathSync(dir)!==path.join(fs.realpathSync(user),path.relative(user,dir)))return;
+   const tools={};for(const [id,x] of Object.entries(JSON.parse(fs.readFileSync(f,'utf8')).tools||{}))if(/^[a-z0-9]{2,20}$/.test(id)&&['ready','needs-model'].includes(x?.state))tools[id]=x.state;
+   if(Object.keys(tools).length)out.push({label,tools})
+  }catch{}
+ };
+ for(const base of [path.join(user,'Documents'),user]){
+  const root=path.join(base,'workspace_home');look(path.join(root,'models'),'workspace_home/models');
+  for(const g of [path.join(root,'workspace_profiles'),root])for(const n of names(g))look(path.join(g,n,'Models'),'workspace_home/'+n)
+ }
+ return out
 }
 function images(given){
  const text=String(given||'').trim().replace(/^file:\/\//,'').replace(/^~(?=$|[\\/])/,os.homedir());
