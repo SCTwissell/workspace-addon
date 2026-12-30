@@ -1,6 +1,6 @@
 {
   "name": "workspace-link",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Let Claude work in the microscopy workspace you have open.",
   "author": { "name": "MPsStudio" },
   "mcpServers": { "workspace": { "command": "/bin/sh", "args": ["${CLAUDE_PLUGIN_ROOT}/start.sh"] } }
