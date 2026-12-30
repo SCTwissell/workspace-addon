@@ -1,0 +1,5 @@
+{
+  "name": "workspace",
+  "owner": { "name": "MPsStudio" },
+  "plugins": [{ "name": "workspace-link", "source": "./plugins/workspace-link", "description": "Let Claude work in the microscopy workspace you have open." }]
+}

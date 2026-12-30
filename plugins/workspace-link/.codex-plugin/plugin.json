@@ -1,0 +1,16 @@
+{
+  "name": "workspace-link",
+  "version": "0.1.1",
+  "description": "Let Codex work in the microscopy workspace you have open.",
+  "author": { "name": "MPsStudio" },
+  "mcpServers": "./codex.mcp.json",
+  "interface": {
+    "displayName": "Workspace",
+    "shortDescription": "Work in the microscopy workspace you have open",
+    "longDescription": "Codex can open your images in Workspace, set up the analysis, check masks and puncta, and report the counts. You see every step in your browser and decide what it may do. The add-on runs on your computer and talks only to the Workspace page in your browser.",
+    "developerName": "MPsStudio",
+    "category": "Productivity",
+    "capabilities": ["Interactive", "Read", "Write"],
+    "defaultPrompt": ["What is open in Workspace now?"]
+  }
+}
