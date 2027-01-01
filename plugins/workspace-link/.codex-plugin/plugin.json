@@ -1,6 +1,6 @@
 {
   "name": "workspace-link",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Let Codex work in the microscopy workspace you have open.",
   "author": { "name": "MPsStudio" },
   "mcpServers": "./codex.mcp.json",
