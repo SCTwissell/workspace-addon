@@ -3,7 +3,7 @@
 // Workspace page that is open in their browser, and image files they allowed to that page. Nothing leaves the computer from here.
 'use strict';
 const http=require('http'),fs=require('fs'),path=require('path'),os=require('os'),crypto=require('crypto'),{spawn}=require('child_process');
-const VERSION='0.1.2',NAME='workspace-link',PAGE=process.env.WORKSPACE_PAGE||'https://sctwissell.github.io/mpsstudio/';
+const VERSION='0.1.3',NAME='workspace-link',PAGE=process.env.WORKSPACE_PAGE||'https://sctwissell.github.io/mpsstudio/';
 const PORT=Number(process.env.WORKSPACE_LINK_PORT)||8977,ORIGINS=new Set([new URL(PAGE).origin,'http://127.0.0.1:8955','http://127.0.0.1:8965']);
 const home=process.env.WORKSPACE_LINK_HOME||path.join(os.homedir(),'.workspace-link'),IMAGE=/\.(nd2|tiff?|btf|tf8|png|jpe?g)$/i,MAX_FILES=200;
 const log=t=>process.stderr.write('[workspace] '+t+'\n'),sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -161,7 +161,7 @@ const TOOLS=[
  tool('open_page','Open Workspace','Opens Workspace in the browser if no tab is connected.'),
  tool('connect','Link to a workspace','Links this chat to the open workspace. Pass the code if the person pasted one. Without a code, Workspace asks the person to allow the link.',{code:one('Link code from the text under Your AI.'),...tab}),
  tool('guide','How to do it in Workspace','Finds how a task is done in Workspace, where the control is, and the limits of a method. Use it before you work in a tool you have not used in this chat.',{question:one('A task, tool or problem in a few English words, such as: count puncta per cell.'),...tab},['question'],READ),
- tool('open_tool','Open a tool','Shows a tool of Workspace.',{tool:one('Which tool.',{enum:['start','imaging','viewer','analysis','spots','codetrace','codebook','stats','stacks','library']}),...tab},['tool']),
+ tool('open_tool','Open a tool','Shows a tool of Workspace.',{tool:one('Which tool.',{enum:['start','imaging','viewer','analysis','spots','codetrace','codebook','stats','stacks','cluster','adaptive','networks','library']}),...tab},['tool']),
  tool('open_images','Open images','Opens ND2, TIFF, PNG or JPEG images from a folder on this computer in Workspace. Only use a path the person gave. Workspace asks them once per folder. list_only returns the names and subfolders and opens nothing.',{path:one('Full path of a folder or of one image.'),names:{type:'array',items:S,description:'Only these files of the folder.'},list_only:{type:'boolean'},...tab},['path']),
  tool('look','Read the screen','Reads the text and controls of the front window in Workspace. Every control has a ref for workspace_act. Refs change after each look.',{find:one('Only controls whose name has these words.'),...tab},[],READ),
  tool('act','Press and set controls','Presses buttons and sets fields by ref from the last workspace_look, in order. Then returns the text that is new on the screen and the controls. Workspace asks the person first when their setting or the step needs it.',{
